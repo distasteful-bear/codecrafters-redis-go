@@ -28,18 +28,24 @@ func main() {
 			os.Exit(1)
 		}
 		defer conn.Close()
-		req := make([]byte, 248)
-		n, err := conn.Read(req)
-		if err != nil {
-			fmt.Println("Error reading request: ", err.Error())
-			os.Exit(1)
-		}
-		if n == 0 {
-			continue
-		}
-		pingCount := strings.Count(string(req[:n]), "PING")
-		for i := 0; i < pingCount; i++ {
-			conn.Write([]byte("+PONG\r\n"))
+
+		// multiple requests within a single connection need to be supported
+		for {
+			req := make([]byte, 248)
+			n, err := conn.Read(req)
+			if err != nil {
+				fmt.Println("Error reading request: ", err.Error())
+				os.Exit(1)
+			}
+			if n == 0 {
+				break
+			}
+
+			// multiple pings in one request should be handled
+			pingCount := strings.Count(string(req[:n]), "PING")
+			for i := 0; i < pingCount; i++ {
+				conn.Write([]byte("+PONG\r\n"))
+			}
 		}
 	}
 }
