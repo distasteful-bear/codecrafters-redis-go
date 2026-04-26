@@ -27,6 +27,18 @@ func main() {
 			os.Exit(1)
 		}
 		defer conn.Close()
-		conn.Write([]byte("+PONG\r\n"))
+		req := make([]byte, 248)
+		n, err = conn.Read(req)
+		if err != nil {
+			fmt.Println("Error reading request: ", err.Error())
+			os.Exit(1)
+		}
+		if n == 0 {
+			continue
+		}
+		pingCount := strings.Count(string(req[:n]), "PING")
+		for i := 0; i < pingCount; i++ {
+			conn.Write([]byte("+PONG\r\n"))
+		}
 	}
 }
