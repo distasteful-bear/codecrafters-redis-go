@@ -4,34 +4,11 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"strings"
 )
 
 // Ensures gofmt doesn't remove the "net" and "os" imports in stage 1 (feel free to remove this!)
 var _ = net.Listen
 var _ = os.Exit
-
-func handleConnection(conn net.Conn) {
-	defer conn.Close()
-	// multiple requests within a single connection need to be supported
-	for {
-		req := make([]byte, 248)
-		n, err := conn.Read(req)
-		if err != nil {
-			fmt.Println("Error reading request: ", err.Error())
-			os.Exit(1)
-		}
-		if n == 0 {
-			break
-		}
-
-		// multiple pings in one request should be handled
-		pingCount := strings.Count(string(req[:n]), "PING")
-		for _ = range pingCount {
-			conn.Write([]byte("+PONG\r\n"))
-		}
-	}
-}
 
 func main() {
 	fmt.Println("Hello World")
@@ -50,5 +27,37 @@ func main() {
 			os.Exit(1)
 		}
 		go handleConnection(conn) // connection will be closed inside the goroutine
+	}
+}
+
+func handleConnection(conn net.Conn) {
+	defer conn.Close()
+	// multiple requests within a single connection need to be supported
+	for {
+		req := make([]byte, 248)
+		n, err := conn.Read(req)
+		if err != nil {
+			fmt.Println("Error reading request: ", err.Error())
+			os.Exit(1)
+		}
+		if n == 0 {
+			break
+		}
+
+		command, err := parseCommandFromRequest(req[:n])
+		if err != nil {
+			fmt.Println("Error parsing request, could not determine command: ", err.Error())
+			break
+		}
+		res, err := prepareResponseForCommand(command, req[:n])
+		if err != nil {
+			fmt.Println("Error preparing response: ", err.Error())
+			break
+		}
+		_, err = conn.Write(res)
+		if err != nil {
+			fmt.Println("Error writing response: ", err.Error())
+			break
+		}
 	}
 }
