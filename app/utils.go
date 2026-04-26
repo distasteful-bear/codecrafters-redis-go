@@ -40,7 +40,7 @@ func parseResp(req []byte) ([]string, error) {
 	}
 	fmt.Println(tokens)
 	numElementsStr := strings.Replace(tokens[0], "*", "", 0)
-	fmt.Println(tokens)
+	fmt.Println(numElementsStr)
 	numElements, err := strconv.Atoi(numElementsStr)
 	if err != nil {
 		return []string{}, fmt.Errorf("failed to parse element count")
