@@ -38,8 +38,7 @@ func parseResp(req []byte) ([]string, error) {
 	if len(tokens) == 0 {
 		return []string{}, fmt.Errorf("expected to have atleast one tokens")
 	}
-	fmt.Println(tokens)
-	numElements, err := strconv.ParseInt(strings.Replace(tokens[0], "*", "", 0), 10, 8)
+	numElements, err := strconv.Atoi(strings.Replace(tokens[0], "*", "", 0))
 	if err != nil {
 		return []string{}, fmt.Errorf("failed to parse element count")
 	}
