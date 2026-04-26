@@ -39,7 +39,7 @@ func encodeBulkString(req []byte) []byte {
 	body := strings.Replace(string(req), "*2\r\n$4\r\nECHO\r\n", "", 1)
 	trimmed := ""
 	for i := range body {
-		if body[i] == '\r' || body[i] == '\n' {
+		if body[i] != '\r' || body[i] != '\n' {
 			trimmed += string(body[i])
 			break
 		}
