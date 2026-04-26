@@ -37,5 +37,12 @@ func prepareResponseForCommand(command string, req []byte) ([]byte, error) {
 func encodeBulkString(req []byte) []byte {
 	// bulk string docs: https://redis.io/docs/latest/develop/reference/protocol-spec/#bulk-strings
 	body := strings.Replace(string(req), "*2\r\n$4\r\nECHO\r\n", "", 1)
-	return fmt.Appendf(nil, "$%d\r\n%s\r\n", len(body), body)
+	trimmed := ""
+	for i := range body {
+		if body[i] == '\r' || body[i] == '\n' {
+			trimmed += string(body[i])
+			break
+		}
+	}
+	return fmt.Appendf(nil, "$%d\r\n%s\r\n", len(trimmed), trimmed)
 }
