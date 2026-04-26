@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"strings"
 )
 
 // Ensures gofmt doesn't remove the "net" and "os" imports in stage 1 (feel free to remove this!)
@@ -28,7 +29,7 @@ func main() {
 		}
 		defer conn.Close()
 		req := make([]byte, 248)
-		n, err = conn.Read(req)
+		n, err := conn.Read(req)
 		if err != nil {
 			fmt.Println("Error reading request: ", err.Error())
 			os.Exit(1)
