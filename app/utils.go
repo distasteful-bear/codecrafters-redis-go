@@ -9,7 +9,7 @@ import (
 func prepareResponse(elements []string) ([]byte, error) {
 	switch elements[0] {
 	case "PING":
-		return packageBulkString("PONG"), nil
+		return packageSimpleString("PONG"), nil
 	case "ECHO":
 		return packageBulkString(elements[1]), nil
 	default:
