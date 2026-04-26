@@ -9,7 +9,7 @@ import (
 func prepareResponse(elements []string) ([]byte, error) {
 	switch elements[0] {
 	case "PING":
-		return packageBulkString("+PONG\r\n"), nil
+		return packageBulkString("PONG"), nil
 	case "ECHO":
 		return packageBulkString(elements[1]), nil
 	default:
@@ -17,8 +17,11 @@ func prepareResponse(elements []string) ([]byte, error) {
 	}
 }
 
+func packageSimpleString(s string) []byte {
+	return fmt.Appendf(nil, "+%s\r\n", s)
+}
 func packageBulkString(s string) []byte {
-	return []byte(fmt.Sprintf("$%d\r\n%s\r\n", len(s), s))
+	return fmt.Appendf(nil, "$%d\r\n%s\r\n", len(s), s)
 }
 
 func parseResp(req []byte) ([]string, error) {
