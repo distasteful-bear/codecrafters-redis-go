@@ -44,16 +44,18 @@ func handleConnection(conn net.Conn) {
 			break
 		}
 
-		command, err := parseCommandFromRequest(req[:n])
+		elements, err := parseResp(req[:n])
 		if err != nil {
-			fmt.Println("Error parsing request, could not determine command: ", err.Error())
+			fmt.Println("Error parsing RESP: ", err.Error())
 			break
 		}
-		res, err := prepareResponseForCommand(command, req[:n])
+
+		res, err := prepareResponse(elements)
 		if err != nil {
 			fmt.Println("Error preparing response: ", err.Error())
 			break
 		}
+
 		_, err = conn.Write(res)
 		if err != nil {
 			fmt.Println("Error writing response: ", err.Error())
