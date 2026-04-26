@@ -11,6 +11,28 @@ import (
 var _ = net.Listen
 var _ = os.Exit
 
+func handleConnection(conn net.Conn) {
+	defer conn.Close()
+	// multiple requests within a single connection need to be supported
+	for {
+		req := make([]byte, 248)
+		n, err := conn.Read(req)
+		if err != nil {
+			fmt.Println("Error reading request: ", err.Error())
+			os.Exit(1)
+		}
+		if n == 0 {
+			break
+		}
+
+		// multiple pings in one request should be handled
+		pingCount := strings.Count(string(req[:n]), "PING")
+		for _ = range pingCount {
+			conn.Write([]byte("+PONG\r\n"))
+		}
+	}
+}
+
 func main() {
 	fmt.Println("Hello World")
 
@@ -27,25 +49,6 @@ func main() {
 			fmt.Println("Error accepting connection: ", err.Error())
 			os.Exit(1)
 		}
-		defer conn.Close()
-
-		// multiple requests within a single connection need to be supported
-		for {
-			req := make([]byte, 248)
-			n, err := conn.Read(req)
-			if err != nil {
-				fmt.Println("Error reading request: ", err.Error())
-				os.Exit(1)
-			}
-			if n == 0 {
-				break
-			}
-
-			// multiple pings in one request should be handled
-			pingCount := strings.Count(string(req[:n]), "PING")
-			for i := 0; i < pingCount; i++ {
-				conn.Write([]byte("+PONG\r\n"))
-			}
-		}
+		go handleConnection(conn) // connection will be closed inside the goroutine
 	}
 }
