@@ -9,12 +9,16 @@ import (
 func prepareResponse(elements []string) ([]byte, error) {
 	switch elements[0] {
 	case "PING":
-		return []byte("+PONG\r\n"), nil
+		return packageBulkString("+PONG\r\n"), nil
 	case "ECHO":
-		return []byte(elements[1]), nil
+		return packageBulkString(elements[1]), nil
 	default:
 		return nil, fmt.Errorf("unknown command")
 	}
+}
+
+func packageBulkString(s string) []byte {
+	return []byte(fmt.Sprintf("$%d\r\n%s\r\n", len(s), s))
 }
 
 func parseResp(req []byte) ([]string, error) {
@@ -38,10 +42,8 @@ func parseResp(req []byte) ([]string, error) {
 	if len(tokens) == 0 {
 		return []string{}, fmt.Errorf("expected to have atleast one tokens")
 	}
-	fmt.Println(tokens)
-	numElementsStr := strings.Replace(tokens[0], "*", "", 1)
-	fmt.Println(numElementsStr)
-	numElements, err := strconv.Atoi(numElementsStr)
+
+	numElements, err := strconv.Atoi(strings.Replace(tokens[0], "*", "", 1))
 	if err != nil {
 		return []string{}, fmt.Errorf("failed to parse element count %s\n", err.Error())
 	}
