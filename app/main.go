@@ -11,7 +11,13 @@ var _ = net.Listen
 var _ = os.Exit
 
 func main() {
-	fmt.Println("Hello World")
+
+	valueStore := map[string]string{}
+	err := loadValueStore(valueStore)
+	if err != nil {
+		// db initialization is non optional
+		panic(err)
+	}
 
 	l, err := net.Listen("tcp", "0.0.0.0:6379")
 	if err != nil {
@@ -26,40 +32,8 @@ func main() {
 			fmt.Println("Error accepting connection: ", err.Error())
 			os.Exit(1)
 		}
-		go handleConnection(conn) // connection will be closed inside the goroutine
+		valueStore := map[string]string{}
+		go handleConnection(conn, valueStore) // connection will be closed inside the goroutine
 	}
-}
 
-func handleConnection(conn net.Conn) {
-	defer conn.Close()
-	// multiple requests within a single connection need to be supported
-	for {
-		req := make([]byte, 248)
-		n, err := conn.Read(req)
-		if err != nil {
-			fmt.Println("Error reading request: ", err.Error())
-			os.Exit(1)
-		}
-		if n == 0 {
-			break
-		}
-
-		elements, err := parseResp(req[:n])
-		if err != nil {
-			fmt.Println("Error parsing RESP: ", err.Error())
-			break
-		}
-
-		res, err := prepareResponse(elements)
-		if err != nil {
-			fmt.Println("Error preparing response: ", err.Error())
-			break
-		}
-
-		_, err = conn.Write(res)
-		if err != nil {
-			fmt.Println("Error writing response: ", err.Error())
-			break
-		}
-	}
 }

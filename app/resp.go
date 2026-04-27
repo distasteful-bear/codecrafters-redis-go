@@ -6,25 +6,19 @@ import (
 	"strings"
 )
 
-func prepareResponse(elements []string) ([]byte, error) {
-	switch elements[0] {
-	case "PING":
-		return packageSimpleString("PONG"), nil
-	case "ECHO":
-		return packageBulkString(elements[1]), nil
-	default:
-		return nil, fmt.Errorf("unknown command")
-	}
-}
-
 func packageSimpleString(s string) []byte {
 	return fmt.Appendf(nil, "+%s\r\n", s)
 }
+
 func packageBulkString(s string) []byte {
-	return fmt.Appendf(nil, "$%d\r\n%s\r\n", len(s), s)
+	if len(s) > 0 {
+		return fmt.Appendf(nil, "$%d\r\n%s\r\n", len(s), s)
+	} else {
+		return []byte("$-1\r\n") // null bulk stream
+	}
 }
 
-func parseResp(req []byte) ([]string, error) {
+func parseRespElements(req []byte) ([]string, error) {
 	tokens := []string{}
 
 	buf := []byte{}
