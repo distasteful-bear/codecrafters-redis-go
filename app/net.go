@@ -13,11 +13,11 @@ func handleConnection(conn net.Conn, valueStore map[string]string) {
 	for {
 		req := make([]byte, 248)
 		n, err := conn.Read(req)
-		if err != nil {
+		if err != nil && err.Error() != "EOF" {
 			fmt.Println("Error reading request: ", err.Error())
 			os.Exit(1)
 		}
-		if n == 0 {
+		if err.Error() != "EOF" || n == 0 {
 			break
 		}
 
