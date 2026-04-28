@@ -83,7 +83,7 @@ func saveValueStore(valueStore KeyValueStore) error {
 			timeStr := line.expiration.Format(time.DateTime)
 			out = fmt.Appendf(out, "%s@%s:%s\n", key, timeStr, line.value)
 		} else {
-			out = fmt.Appendf(out, "%s:%s\n", key, valueStore[key])
+			out = fmt.Appendf(out, "%s:%s\n", key, valueStore[key].value)
 		}
 	}
 	err := os.WriteFile("db.txt", out, 0644)
