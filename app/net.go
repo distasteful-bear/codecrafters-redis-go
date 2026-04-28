@@ -6,9 +6,10 @@ import (
 	"os"
 )
 
-func handleConnection(conn net.Conn, valueStore map[string]string) {
+func handleConnection(conn net.Conn, valueStore KeyValueStore) {
 	defer conn.Close()
 	defer saveValueStore(valueStore)
+	defer cleanCache(valueStore)
 	// multiple requests within a single connection need to be supported
 	for {
 		req := make([]byte, 248)
@@ -41,7 +42,7 @@ func handleConnection(conn net.Conn, valueStore map[string]string) {
 	}
 }
 
-func processRequest(elements []string, valueStore map[string]string) ([]byte, error) {
+func processRequest(elements []string, valueStore KeyValueStore) ([]byte, error) {
 	switch elements[0] {
 	case "PING":
 		return packageSimpleString("PONG"), nil
