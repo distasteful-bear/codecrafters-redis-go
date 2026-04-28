@@ -12,7 +12,7 @@ var _ = os.Exit
 
 func main() {
 
-	valueStore := map[string]string{}
+	valueStore := KeyValueStore{}
 	err := loadValueStore(valueStore)
 	if err != nil {
 		// db initialization is non optional
@@ -32,8 +32,6 @@ func main() {
 			fmt.Println("Error accepting connection: ", err.Error())
 			os.Exit(1)
 		}
-		valueStore := map[string]string{}
 		go handleConnection(conn, valueStore) // connection will be closed inside the goroutine
 	}
-
 }
