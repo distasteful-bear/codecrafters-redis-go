@@ -95,7 +95,7 @@ func saveValueStore(valueStore KeyValueStore) error {
 }
 
 func storeValue(elements []string, valueStore KeyValueStore) ([]byte, error) {
-	if len(elements) != 3 || len(elements) != 5 {
+	if len(elements) != 3 && len(elements) != 5 {
 		fmt.Println("SET operation must contain 3 or 5 elements")
 		return packageSimpleString("NOT OK"), nil
 	}

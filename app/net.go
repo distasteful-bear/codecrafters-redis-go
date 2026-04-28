@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"net"
 	"os"
 )
@@ -14,12 +15,12 @@ func handleConnection(conn net.Conn, valueStore KeyValueStore) {
 	for {
 		req := make([]byte, 248)
 		n, err := conn.Read(req)
-		if err != nil && err.Error() != "EOF" {
+		if err == io.EOF || n == 0 {
+			break
+		}
+		if err != nil {
 			fmt.Println("Error reading request: ", err.Error())
 			os.Exit(1)
-		}
-		if err.Error() != "EOF" || n == 0 {
-			break
 		}
 
 		elements, err := parseRespElements(req[:n])
@@ -43,6 +44,10 @@ func handleConnection(conn net.Conn, valueStore KeyValueStore) {
 }
 
 func processRequest(elements []string, valueStore KeyValueStore) ([]byte, error) {
+	if len(elements) == 0 {
+		return nil, fmt.Errorf("empty command")
+	}
+
 	switch elements[0] {
 	case "PING":
 		return packageSimpleString("PONG"), nil
